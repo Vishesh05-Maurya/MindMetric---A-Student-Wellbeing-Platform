@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindMetric – A Student Wellbeing Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><div class="logo"><i></i></div><span><b>MindMetric</b><small>A Student Wellbeing platform</small></span></a>
+    <nav class="links"><a href="index.html" class="active">Home</a><a href="assessment.html">Assessment</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>See how your habits relate to your wellbeing</h1>
+      <p>MindMetric estimates a mental health score from everyday student habits: social media use, sleep, study, activity and stress. It takes about two minutes.</p>
+      <div class="actions">
+        <a class="btn" href="assessment.html">Start your assessment</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="breath" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="container two">
+    <div>
+      <h2>What this project is about</h2>
+      <p>Students spend a lot of time on their phones while juggling study, sleep and stress. MindMetric turns twelve simple answers into one score, so you can see how a typical student with similar habits is estimated to be doing.</p>
+      <p style="margin-top:12px">A machine learning model, served through a FastAPI backend, produces the score. This website is the front end that collects your answers and shows the result.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>12 inputs</b><span>Personal details, social media habits and daily routine.</span></div>
+      <div class="fact"><b>1 score</b><span>A single mental health score estimate returned in seconds.</span></div>
+      <div class="fact"><b>Not a diagnosis</b><span>The score is a statistical estimate and not medical advice.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="inputs">
+  <div class="container">
+    <h2>What you will be asked</h2>
+    <p class="lead">Every field below is required. The ranges are the same ones the backend checks, so you will see an error right away if a value is out of range.</p>
+    <div class="groups">
+      <div class="group">
+        <h3>About you</h3>
+        <dl>
+          <div><dt>Age</dt><dd>Your age in whole years. <em>10 to 100.</em></dd></div>
+          <div><dt>Gender</dt><dd>Male or Female.</dd></div>
+          <div><dt>Country</dt><dd>Pick from India, USA, Canada, Australia, UK, Germany, Mexico, Turkey or France. Any other country is treated as Other.</dd></div>
+          <div><dt>Academic level</dt><dd>High School, Undergraduate or Graduate.</dd></div>
+        </dl>
+      </div>
+      <div class="group">
+        <h3>Social media</h3>
+        <dl>
+          <div><dt>Most used platform</dt><dd>The app you use most: Facebook, Instagram, Twitter, TikTok, YouTube, Snapchat, LinkedIn, WhatsApp, WeChat, LINE, KakaoTalk or VKontakte.</dd></div>
+          <div><dt>Main purpose of use</dt><dd>Education, Entertainment, Networking or News.</dd></div>
+          <div><dt>Daily usage</dt><dd>Average hours per day on social media. <em>0 to 24.</em></dd></div>
+          <div><dt>Phone unlocks per day</dt><dd>How many times you unlock your phone in a day. <em>Whole number, 0 or more.</em></dd></div>
+        </dl>
+      </div>
+      <div class="group">
+        <h3>Daily routine</h3>
+        <dl>
+          <div><dt>Study hours</dt><dd>Hours you study per day. <em>0 to 24.</em></dd></div>
+          <div><dt>Physical activity hours</dt><dd>Hours of exercise or sport per day. <em>0 to 24.</em></dd></div>
+          <div><dt>Sleep per night</dt><dd>Average hours of sleep per night. <em>0 to 24.</em></dd></div>
+          <div><dt>Stress level</dt><dd>How stressed you feel overall: Low, Medium, High or Very High.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="container">
+    <h2>How the model works</h2>
+    <p class="lead">Your answers pass through one saved pipeline. Each step below runs in the same order for every prediction.</p>
+    <div class="flow">
+      <div class="step"><h3>Your answers</h3><p>The form sends the 12 inputs to the <code>/predict</code> endpoint of the FastAPI backend, which checks every value first.</p></div>
+      <div class="step"><h3>Prepare the numbers</h3><p>Study hours get a log transform to soften extreme values. Age, usage, unlocks, activity and sleep are standardised to a common scale.</p></div>
+      <div class="step"><h3>Encode the categories</h3><p>Stress keeps its order from Low to Very High. Gender, academic level, platform, purpose and country group become one-hot columns.</p></div>
+      <div class="step"><h3>Random forest</h3><p>Many decision trees each estimate a score. The forest averages them into the single score you see.</p></div>
+    </div>
+
+    <div class="train">
+      <div class="panel">
+        <h3>How it was trained</h3>
+        <p>The model is a supervised regression. It learned from records of students' habits paired with a mental health score, finding which combinations of inputs tend to go with higher or lower scores.</p>
+        <p>The preprocessing and the random forest regressor are saved together as one scikit-learn pipeline (<code>Mental_Health_Model.pkl</code>), so new answers are prepared exactly like the training data was.</p>
+        <p>For country, the model uses a grouped version: the nine countries above, with everything else counted as Other.</p>
+      </div>
+      <div class="panel">
+        <h3>Good to know</h3>
+        <ul>
+          <li>The score is an estimate based on patterns in past data, not a medical test.</li>
+          <li>Patterns are correlations. They do not prove what causes what.</li>
+          <li>If you are struggling, please talk to a counselor or someone you trust.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <div class="box">
+      <h2>Ready to check in with yourself?</h2>
+      <p>Answer twelve quick questions and get your score. Nothing is stored by this website.</p>
+      <a class="btn" href="assessment.html">Start your assessment</a>
+    </div>
+  </div>
+</section>
+
+<footer>MindMetric · a student wellbeing platform</footer>
+</body>
+</html>

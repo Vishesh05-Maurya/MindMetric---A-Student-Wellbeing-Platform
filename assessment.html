@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment – MindMetric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 56px;display:grid;grid-template-columns:320px 1fr;gap:32px;align-items:start}
+aside{position:sticky;top:96px;padding:8px 4px}
+aside h1{font-size:2.1rem;margin-bottom:14px}
+aside p{color:var(--muted);max-width:30ch}
+aside .breath{width:190px;height:190px;margin:32px 0 12px}
+aside .breath span:nth-child(1){width:190px;height:190px}aside .breath span:nth-child(2){width:134px;height:134px}aside .breath span:nth-child(3){width:80px;height:80px}
+.note{font-size:.82rem;color:var(--muted);margin-top:8px;max-width:32ch}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-family:'Fraunces',serif;font-size:1.2rem;margin-bottom:14px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label,.lbl{font-size:.88rem;font-weight:500}
+.hint{font-weight:400;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover{border-color:#b4cbc4}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(47,125,120,.16)}
+.field.invalid input,.field.invalid select{border-color:var(--err)}
+.other{display:none;margin-top:4px}.other.show{display:block}
+.msg{font-size:.8rem;color:var(--err)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px}
+.seg label{display:block;text-align:center;padding:10px 6px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:.88rem;transition:all .15s}
+.seg label:hover{border-color:#b4cbc4}
+.seg input:checked+label{background:var(--teal);border-color:var(--teal);color:#fff}
+.seg input:focus-visible+label{box-shadow:0 0 0 4px rgba(47,125,120,.25)}
+button.go{width:100%;justify-content:center}
+button.go:disabled{opacity:.75;cursor:progress}
+.banner{display:none;background:var(--err-bg);border:1px solid #efc5c0;color:var(--err);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:.92rem}
+.banner.show{display:block}.banner b{display:block;margin-bottom:2px}.banner ul{margin:6px 0 0 18px}
+
+/* ----- Full-page green bloom ----- */
+#veil{position:fixed;inset:0;z-index:50;display:grid;place-items:center;color:#fff;overflow:hidden;pointer-events:none;
+  background:radial-gradient(circle at 50% 38%,#4fb996 0%,#237c6b 55%,#12504a 100%);
+  clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .95s cubic-bezier(.65,0,.35,1),opacity .6s}
+#veil.on{clip-path:circle(160vmax at var(--x,50%) var(--y,50%));pointer-events:auto}
+#veil.done{opacity:.93}
+.leaf{position:absolute;bottom:-40px;width:14px;height:22px;border-radius:70% 0 70% 0;background:rgba(255,255,255,.28);animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-115vh) rotate(260deg);opacity:0}}
+.loader{display:grid;place-items:center;gap:22px;text-align:center;transition:opacity .4s}
+#veil.done .loader{opacity:0}
+.rings{position:relative;width:120px;height:120px}
+.rings i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:ring 2.4s ease-out infinite}
+.rings i:nth-child(2){animation-delay:.8s}.rings i:nth-child(3){animation-delay:1.6s}
+.rings b{position:absolute;inset:42px;border-radius:50%;background:#fff;animation:pulse 2s ease-in-out infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.loader p{font-family:'Fraunces',serif;font-size:1.4rem}
+
+/* ----- Result pop-up ----- */
+#modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;overflow:auto}
+#modal.show{display:grid}
+.dlg{background:var(--panel);border-radius:28px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 30px 80px rgba(8,40,36,.45);animation:pop .55s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+.dlg-top{background:linear-gradient(160deg,#d3ece3,#e2defa);padding:26px 20px 14px;display:grid;place-items:center;position:relative}
+.dlg-top svg{width:120px;height:100px;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.dlg-top h2{font-size:1.15rem;margin-top:6px;color:var(--teal-d)}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:1.3rem;cursor:pointer;line-height:1}
+.x:hover{background:#fff}.x:focus-visible{outline:3px solid rgba(47,125,120,.4)}
+.dlg-body{padding:22px 26px 26px;text-align:center}
+.gauge{position:relative;width:160px;height:160px;margin:0 auto 14px}
+.gauge svg{transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:13;stroke-linecap:round}
+.gauge .trk{stroke:rgba(31,58,55,.12)}
+.gauge .bar{stroke:var(--teal);stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1) .3s,stroke .4s}
+.gauge .val{position:absolute;inset:0;display:grid;place-content:center}
+.gauge .val b{font-family:'Fraunces',serif;font-size:2.7rem;line-height:1}
+.gauge .val small{color:var(--muted);font-size:.8rem}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;padding:4px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);margin-bottom:8px}
+.dlg-body h3{font-size:1.35rem;margin-bottom:6px}
+.dlg-body p{color:var(--muted);font-size:.95rem}
+.dlg-act{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.dlg-act .btn{padding:12px 20px;font-size:.95rem}
+.disc{font-size:.76rem;color:var(--muted);margin-top:16px}
+
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:8px}aside{position:static}aside .breath{display:none}aside h1{font-size:1.8rem}}
+@media(max-width:560px){.card{padding:20px 16px}.grid{grid-template-columns:1fr}.seg{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><div class="logo"><i></i></div><span><b>MindMetric</b><small>A Student Wellbeing Platform</small></span></a>
+    <nav class="links"><a href="index.html">Home</a><a href="assessment.html" class="active">Assessment</a></nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <h1>Your assessment</h1>
+    <p>Answer all twelve questions. Your score appears in a pop-up when the model is done.</p>
+    <div class="breath" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="note">This is a statistical estimate, not a diagnosis. Talk to a professional if you are struggling.</p>
+  </aside>
+
+  <main>
+    <form id="form" class="card" novalidate>
+      <div id="banner" class="banner" role="alert"></div>
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid">
+          <div class="field" data-f="age">
+            <label for="age">Age <span class="hint">(10–100)</span></label>
+            <input id="age" name="age" type="number" min="10" max="100" step="1" placeholder="Enter your age .." required>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="gender">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required><option value="">Select…</option><option>Male</option><option>Female</option></select>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="country">
+            <label for="country">Country</label>
+            <select id="country" name="country_sel" required>
+              <option value="">Select…</option>
+              <option>India</option><option>USA</option><option>Canada</option><option>Australia</option><option>UK</option><option>Germany</option><option>Mexico</option><option>Turkey</option><option>France</option>
+              <option value="Other">Other…</option>
+            </select>
+            <input id="country_other" class="other" name="country_other" placeholder="Type your country" autocomplete="off">
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="academic_level">
+            <label for="academic_level">Academic level</label>
+            <select id="academic_level" name="academic_level" required><option value="">Select…</option><option>High School</option><option>Undergraduate</option><option>Graduate</option></select>
+            <span class="msg"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Social media</legend>
+        <div class="grid">
+          <div class="field" data-f="most_used_platform">
+            <label for="most_used_platform">Most used platform</label>
+            <select id="most_used_platform" name="most_used_platform" required>
+              <option value="">Select…</option>
+              <option>Facebook</option><option>Instagram</option><option>Twitter</option><option>TikTok</option><option>YouTube</option><option>Snapchat</option><option>LinkedIn</option><option>WhatsApp</option><option>WeChat</option><option>LINE</option><option>KakaoTalk</option><option>VKontakte</option>
+            </select>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="purpose_of_use">
+            <label for="purpose_of_use">Main purpose of use</label>
+            <select id="purpose_of_use" name="purpose_of_use" required><option value="">Select…</option><option>Education</option><option>Entertainment</option><option>Networking</option><option>News</option></select>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="avg_daily_usage_hours">
+            <label for="avg_daily_usage_hours">Daily usage <span class="hint">(hours, 0–24)</span></label>
+            <input id="avg_daily_usage_hours" name="avg_daily_usage_hours" type="number" min="0" max="24" step="0.1" placeholder="Enter in hours..." required>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="daily_unlocks">
+            <label for="daily_unlocks">Phone unlocks per day</label>
+            <input id="daily_unlocks" name="daily_unlocks" type="number" min="0" step="1" placeholder="How many time you unlock your phone" required>
+            <span class="msg"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Daily routine</legend>
+        <div class="grid">
+          <div class="field" data-f="study_hours">
+            <label for="study_hours">Study hours <span class="hint">(0–24)</span></label>
+            <input id="study_hours" name="study_hours" type="number" min="0" max="24" step="0.1" placeholder="Daily average study hours.." required>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="physical_activity_hours">
+            <label for="physical_activity_hours">Physical activity hours <span class="hint">(0–24)</span></label>
+            <input id="physical_activity_hours" name="physical_activity_hours" type="number" min="0" max="24" step="0.1" placeholder="Physical activity hours.." required>
+            <span class="msg"></span>
+          </div>
+          <div class="field" data-f="sleep_hours_per_night">
+            <label for="sleep_hours_per_night">Sleep per night <span class="hint">(hours, 0–24)</span></label>
+            <input id="sleep_hours_per_night" name="sleep_hours_per_night" type="number" min="0" max="24" step="0.1" placeholder="Sleeping time ..." required>
+            <span class="msg"></span>
+          </div>
+          <div class="field full" data-f="stress_level">
+            <span class="lbl" id="stress-l">Stress level</span>
+            <div class="seg" role="radiogroup" aria-labelledby="stress-l">
+              <input type="radio" name="stress_level" id="s1" value="Low"><label for="s1">Low</label>
+              <input type="radio" name="stress_level" id="s2" value="Medium"><label for="s2">Medium</label>
+              <input type="radio" name="stress_level" id="s3" value="High"><label for="s3">High</label>
+              <input type="radio" name="stress_level" id="s4" value="Very High"><label for="s4">Very High</label>
+            </div>
+            <span class="msg"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <button class="btn go" id="btn" type="submit">Predict my score</button>
+    </form>
+  </main>
+</div>
+
+<!-- Green bloom overlay -->
+<div id="veil" aria-live="polite" aria-hidden="true">
+  <div id="leaves"></div>
+  <div class="loader"><div class="rings"><i></i><i></i><i></i><b></b></div><p>Reading your habits…</p></div>
+</div>
+
+<!-- Result pop-up -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="dlg">
+    <div class="dlg-top">
+      <button class="x" id="mClose" aria-label="Close result">&times;</button>
+      <svg viewBox="0 0 120 100" aria-hidden="true">
+        <circle cx="60" cy="52" r="44" fill="#fff" opacity=".55"/>
+        <g fill="#cfe6df" stroke="#2f7d78" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M60 16C46 8 28 14 24 30C14 34 10 48 18 57C14 70 26 84 40 82C46 92 60 90 60 82Z"/>
+          <path d="M60 16C74 8 92 14 96 30C106 34 110 48 102 57C106 70 94 84 80 82C74 92 60 90 60 82Z"/>
+        </g>
+        <g fill="none" stroke="#2f7d78" stroke-width="2.5" stroke-linecap="round">
+          <path d="M38 32C46 36 46 44 38 48"/><path d="M32 60C42 58 46 66 40 72"/>
+          <path d="M82 32C74 36 74 44 82 48"/><path d="M88 60C78 58 74 66 80 72"/>
+        </g>
+      </svg>
+      <h2 id="mTitle">Your MindMetric</h2>
+    </div>
+    <div class="dlg-body">
+      <div class="gauge">
+        <svg width="160" height="160" viewBox="0 0 150 150"><circle class="trk" cx="75" cy="75" r="65"/><circle class="bar" id="bar" cx="75" cy="75" r="65"/></svg>
+        <div class="val"><b id="score">–</b><small>out of <span id="max">10</span></small></div>
+      </div>
+      <span class="tag" id="tag"></span>
+      <h3 id="title"></h3>
+      <p id="desc"></p>
+      <div class="dlg-act">
+        <button class="btn ghost" id="mEdit" type="button">Edit my answers</button>
+        <a class="btn" href="index.html">Back to home</a>
+      </div>
+      <p class="disc">This estimate comes from a statistical model and is not medical advice.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000/predict";
+const MAX_SCORE = 10;            // change if your model's score uses a different scale
+const CIRC = 2 * Math.PI * 65;
+const MIN_VEIL_MS = 2000;        // minimum time the green animation stays on screen
+
+const $ = id => document.getElementById(id);
+const form = $("form"), btn = $("btn"), banner = $("banner"), veil = $("veil"), modal = $("modal");
+$("max").textContent = MAX_SCORE;
+
+/* leaves for the green bloom */
+for(let i = 0; i < 26; i++){
+  const l = document.createElement("span");
+  l.className = "leaf";
+  l.style.left = Math.random() * 100 + "%";
+  l.style.animationDuration = 5 + Math.random() * 5 + "s";
+  l.style.animationDelay = -Math.random() * 8 + "s";
+  l.style.transform = `scale(${.6 + Math.random()})`;
+  $("leaves").appendChild(l);
+}
+
+const NUM = {
+  age: {int: true, min: 10, max: 100},
+  avg_daily_usage_hours: {min: 0, max: 24},
+  daily_unlocks: {int: true, min: 0},
+  study_hours: {min: 0, max: 24},
+  physical_activity_hours: {min: 0, max: 24},
+  sleep_hours_per_night: {min: 0, max: 24}
+};
+const TEXT = ["gender","academic_level","most_used_platform","purpose_of_use","stress_level"];
+
+const countrySel = $("country"), countryOther = $("country_other");
+countrySel.addEventListener("change", () => {
+  const o = countrySel.value === "Other";
+  countryOther.classList.toggle("show", o);
+  if(o) countryOther.focus();
+});
+
+const field = n => form.querySelector(`.field[data-f="${n}"]`);
+function setErr(n, text){
+  const f = field(n); if(!f) return false;
+  f.classList.add("invalid"); f.querySelector(".msg").textContent = text; return true;
+}
+function clearErrs(){
+  form.querySelectorAll(".field").forEach(f => {f.classList.remove("invalid"); f.querySelector(".msg").textContent = "";});
+  banner.classList.remove("show"); banner.innerHTML = "";
+}
+function showBanner(title, items){
+  banner.innerHTML = `<b>${title}</b>` + (items && items.length ? "<ul>" + items.map(i => `<li>${i}</li>`).join("") + "</ul>" : "");
+  banner.classList.add("show");
+  banner.scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+function collect(){
+  const fd = new FormData(form), data = {}, errs = {};
+  for(const [k, r] of Object.entries(NUM)){
+    const raw = (fd.get(k) || "").toString().trim();
+    if(raw === ""){errs[k] = "Required"; continue;}
+    const v = Number(raw);
+    if(Number.isNaN(v)){errs[k] = "Enter a number"; continue;}
+    if(r.int && !Number.isInteger(v)){errs[k] = "Use a whole number"; continue;}
+    if(v < r.min || (r.max !== undefined && v > r.max)){
+      errs[k] = r.max !== undefined ? `Must be between ${r.min} and ${r.max}` : `Must be ${r.min} or more`; continue;
+    }
+    data[k] = v;
+  }
+  let c = (fd.get("country_sel") || "").toString();
+  if(c === "Other") c = (fd.get("country_other") || "").toString().trim();
+  if(!c) errs.country = countrySel.value === "Other" ? "Type your country" : "Required"; else data.country = c;
+  for(const k of TEXT){
+    const v = (fd.get(k) || "").toString().trim();
+    if(!v) errs[k] = k === "stress_level" ? "Pick a stress level" : "Required"; else data[k] = v;
+  }
+  return {data, errs};
+}
+
+function verdict(s){
+  const p = s / MAX_SCORE;
+  if(p >= .75) return {tag: "Doing well", c: "#2f7d78", t: "Your habits point to a healthy balance", d: "The model sees a strong mental wellbeing profile. Keep protecting your sleep, movement and offline time."};
+  if(p >= .5)  return {tag: "Moderate", c: "#5f8a45", t: "Some areas could use attention", d: "Your score sits in the middle range. Small changes to sleep, activity or screen time may help."};
+  if(p >= .3)  return {tag: "Needs care", c: "#b9801f", t: "Your wellbeing may be under pressure", d: "Consider reducing late-night screen use, moving more, and talking with someone you trust."};
+  return {tag: "Reach out", c: "#b4443a", t: "Support could make a real difference", d: "Consider speaking with a counselor or someone you trust. You do not have to handle this alone."};
+}
+
+/* veil + modal control */
+function openVeil(x, y){
+  veil.style.setProperty("--x", x + "px"); veil.style.setProperty("--y", y + "px");
+  veil.classList.remove("done"); veil.classList.add("on"); veil.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+function closeVeil(){
+  veil.classList.remove("on", "done"); veil.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+let lastFocus = null;
+function openModal(score){
+  const v = verdict(score), bar = $("bar");
+  $("score").textContent = score.toFixed(1);
+  const tag = $("tag"); tag.textContent = v.tag; tag.style.color = v.c;
+  $("title").textContent = v.t; $("desc").textContent = v.d;
+  bar.style.stroke = v.c; bar.style.strokeDashoffset = CIRC;
+  veil.classList.add("done");
+  lastFocus = document.activeElement;
+  modal.classList.add("show");
+  $("mClose").focus();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, score / MAX_SCORE)));
+  }));
+}
+function closeModal(){
+  modal.classList.remove("show"); closeVeil();
+  if(lastFocus) lastFocus.focus();
+}
+$("mClose").addEventListener("click", closeModal);
+$("mEdit").addEventListener("click", closeModal);
+modal.addEventListener("click", e => {if(e.target === modal) closeModal();});
+document.addEventListener("keydown", e => {if(e.key === "Escape" && modal.classList.contains("show")) closeModal();});
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  clearErrs();
+  const {data, errs} = collect();
+  const keys = Object.keys(errs);
+  if(keys.length){
+    keys.forEach(k => setErr(k, errs[k]));
+    showBanner("Please fix the highlighted fields.");
+    field(keys[0]).querySelector("input,select")?.focus({preventScroll: true});
+    return;
+  }
+
+  const r = btn.getBoundingClientRect();
+  openVeil(r.left + r.width / 2, r.top + r.height / 2);
+  btn.disabled = true;
+  const t0 = Date.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  let failure = null, score = null;
+
+  try{
+    const res = await fetch(API_URL, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data), signal: ctrl.signal
+    });
+    let body = null;
+    try{ body = await res.json(); }catch(_){}
+
+    if(res.ok){
+      if(!body || typeof body.predicted_Score !== "number") failure = ["Unexpected response from the server.", ["Expected a numeric predicted_Score."]];
+      else score = body.predicted_Score;
+    }else if(res.status === 422 && body && Array.isArray(body.detail)){
+      const rest = [];
+      failure = ["The server rejected some of your answers.", rest, body.detail];
+      body.detail.forEach(d => {const n = d.loc && d.loc[d.loc.length - 1]; if(!field(n)) rest.push(d.msg);});
+    }else if(res.status >= 500){
+      failure = ["The prediction server hit an error.", ["Check the FastAPI terminal for the traceback, then try again."]];
+    }else{
+      failure = [`Request failed (${res.status}).`, [typeof body?.detail === "string" ? body.detail : "Please try again."]];
+    }
+  }catch(err){
+    failure = err.name === "AbortError"
+      ? ["The request timed out.", ["The server took too long to respond. Try again."]]
+      : ["Can't reach the prediction server.", [`Make sure FastAPI is running at ${API_URL.replace("/predict","")} and try again.`]];
+  }finally{
+    clearTimeout(timer);
+  }
+
+  await sleep(Math.max(0, MIN_VEIL_MS - (Date.now() - t0)));
+  btn.disabled = false;
+
+  if(failure){
+    closeVeil();
+    if(failure[2]) failure[2].forEach(d => setErr(d.loc && d.loc[d.loc.length - 1], d.msg));
+    showBanner(failure[0], failure[1]);
+  }else{
+    openModal(score);
+  }
+});
+
+form.addEventListener("input", e => {
+  const f = e.target.closest(".field");
+  if(f){f.classList.remove("invalid"); f.querySelector(".msg").textContent = "";}
+});
+</script>
+</body>
+</html>
